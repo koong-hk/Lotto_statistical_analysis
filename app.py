@@ -3,6 +3,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from collections import Counter
 from datetime import date, datetime, timedelta
+from html import escape
 from pathlib import Path
 
 import pandas as pd
@@ -12,6 +13,23 @@ import streamlit as st
 
 st.set_page_config(page_title="로또 통계 분석 Pro", page_icon="🎱", layout="wide")
 from lotto_data import *
+
+def render_metric_grid(label, metrics, columns):
+    cells = "".join(
+        '<div style="min-width:0">'
+        f'<dt style="font-size:0.875rem;overflow-wrap:anywhere">{escape(title)}</dt>'
+        f'<dd style="margin:0;font-size:clamp(1rem,4.5vw,2rem);font-weight:600">{escape(str(value))}</dd>'
+        "</div>"
+        for title, value in metrics
+    )
+    st.markdown(
+        f'<dl aria-label="{escape(label)}" style="display:grid;'
+        f'grid-template-columns:repeat({columns},minmax(0,1fr));gap:0.75rem;'
+        'margin:0 0 1rem">'
+        f"{cells}</dl>",
+        unsafe_allow_html=True,
+    )
+
 
 def nums(row): return sorted(int(row[c]) for c in NC)
 def runs(ns):
@@ -161,7 +179,16 @@ freq,parity,zone,consec,adj=get_stats(df)
 cr=(consec["연속번호 여부"]=="있음").mean() if len(consec) else 0
 ar=(adj["공통 개수"]>0).mean() if len(adj) else 0
 st.caption(f"분석 범위 {int(df.iloc[0]['회차'])}~{int(df.iloc[-1]['회차'])}회 · {len(df)}개 회차 · 최신 추첨일 {df.iloc[-1]['추첨일']}")
-a,b,c,d=st.columns(4); a.metric("분석 회차",len(df)); b.metric("최신 회차",f"{int(df.iloc[-1]['회차'])}회"); c.metric("연속번호 포함",f"{cr:.1%}"); d.metric("직전 회차 중복",f"{ar:.1%}")
+render_metric_grid(
+    "분석 요약",
+    [
+        ("분석 회차", len(df)),
+        ("최신 회차", f"{int(df.iloc[-1]['회차'])}회"),
+        ("연속번호 포함", f"{cr:.1%}"),
+        ("직전 회차 중복", f"{ar:.1%}"),
+    ],
+    columns=2,
+)
 
 t_results,t1,t2,t_sum,t_gap,t3,t4,t5,t6,t7=st.tabs(["🏆 회차별 당첨결과","📊 빈도","⚖️ 홀짝·구간","➕ 합계 통계","🕒 장기 미출현 번호","🔗 연속·중복","🔎 반복 3개 조합","🎯 추천 생성","🧪 백테스트","🛠️ 데이터·자동화"])
 with t_results:
@@ -218,20 +245,7 @@ with t_sum:
         ("최신 회차 합계", f"{int(latest_sum_row['합계'])}"),
         ("최신 회차", f"{int(latest_sum_row['회차'])}회"),
     ]
-    summary_cells = "".join(
-        '<div style="min-width:0">'
-        f'<dt style="font-size:0.875rem;overflow-wrap:anywhere">{label}</dt>'
-        f'<dd style="margin:0;font-size:clamp(1rem,4.5vw,2rem);font-weight:600">{value}</dd>'
-        "</div>"
-        for label, value in summary_metrics
-    )
-    st.markdown(
-        '<dl aria-label="합계 분석 요약" style="display:grid;'
-        'grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem;'
-        'margin:0 0 1rem">'
-        f"{summary_cells}</dl>",
-        unsafe_allow_html=True,
-    )
+    render_metric_grid("합계 분석 요약", summary_metrics, columns=3)
 
     st.plotly_chart(
         px.line(sum_df, x="회차", y="합계", markers=True,
