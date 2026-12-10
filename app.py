@@ -210,12 +210,28 @@ with t_sum:
     sum_df["합계"] = sum_df[NC].sum(axis=1)
 
     latest_sum_row = sum_df.iloc[-1]
-    m1, m2, m3, m4, m5 = st.columns(5)
-    m1.metric("전체 평균", f"{sum_df['합계'].mean():.1f}")
-    m2.metric("중앙값", f"{sum_df['합계'].median():.0f}")
-    m3.metric("최저 합계", f"{int(sum_df['합계'].min())}")
-    m4.metric("최고 합계", f"{int(sum_df['합계'].max())}")
-    m5.metric("최신 회차 합계", f"{int(latest_sum_row['합계'])}", f"{int(latest_sum_row['회차'])}회")
+    summary_metrics = [
+        ("전체 평균", f"{sum_df['합계'].mean():.1f}"),
+        ("중앙값", f"{sum_df['합계'].median():.0f}"),
+        ("최저 합계", f"{int(sum_df['합계'].min())}"),
+        ("최고 합계", f"{int(sum_df['합계'].max())}"),
+        ("최신 회차 합계", f"{int(latest_sum_row['합계'])}"),
+        ("최신 회차", f"{int(latest_sum_row['회차'])}회"),
+    ]
+    summary_cells = "".join(
+        '<div style="min-width:0">'
+        f'<dt style="font-size:0.875rem;overflow-wrap:anywhere">{label}</dt>'
+        f'<dd style="margin:0;font-size:clamp(1rem,4.5vw,2rem);font-weight:600">{value}</dd>'
+        "</div>"
+        for label, value in summary_metrics
+    )
+    st.markdown(
+        '<dl aria-label="합계 분석 요약" style="display:grid;'
+        'grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem;'
+        'margin:0 0 1rem">'
+        f"{summary_cells}</dl>",
+        unsafe_allow_html=True,
+    )
 
     st.plotly_chart(
         px.line(sum_df, x="회차", y="합계", markers=True,
