@@ -166,7 +166,7 @@ def show_draw(r):
     colors=["#c89b16","#2783c5","#d34e4e","#777777","#519742"]
     def ball(n):
         return f'<span style="display:inline-block;background:{colors[(int(n)-1)//10]};color:white;border-radius:50%;width:25px;height:25px;text-align:center;line-height:25px">{int(n)}</span>'
-    balls=" ".join(ball(n) for n in nums(r)) + " &nbsp;" + ball(r["보너스"])
+    balls=" ".join(ball(n) for n in nums(r)) + "&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;" + ball(r["보너스"])
     st.markdown(f"**{int(r['회차'])}회** · {r['추첨일']}<br>{balls}",unsafe_allow_html=True)
 with st.sidebar:
     st.subheader("최근 5회 당첨번호")
