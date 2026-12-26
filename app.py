@@ -164,7 +164,9 @@ st.sidebar.caption(f"저장 최신 회차: {df.iloc[-1]['회차']}회 / {df.iloc
 if CSV.exists(): st.sidebar.caption("CSV 파일 수정 시각 (서버 기준): "+datetime.fromtimestamp(CSV.stat().st_mtime).strftime("%Y-%m-%d %H:%M"))
 def show_draw(r):
     colors=["#c89b16","#2783c5","#d34e4e","#777777","#519742"]
-    balls=" ".join(f'<span style="display:inline-block;background:{colors[(int(n)-1)//10]};color:white;border-radius:50%;width:25px;height:25px;text-align:center;line-height:25px">{int(n)}</span>' for n in [*nums(r),r["보너스"]])
+    def ball(n):
+        return f'<span style="display:inline-block;background:{colors[(int(n)-1)//10]};color:white;border-radius:50%;width:25px;height:25px;text-align:center;line-height:25px">{int(n)}</span>'
+    balls=" ".join(ball(n) for n in nums(r)) + " &nbsp;" + ball(r["보너스"])
     st.markdown(f"**{int(r['회차'])}회** · {r['추첨일']}<br>{balls}",unsafe_allow_html=True)
 with st.sidebar:
     st.subheader("최근 5회 당첨번호")
